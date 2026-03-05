@@ -224,6 +224,15 @@ export default function ControlPanel({ title, setTitle, lastSaved }) {
           updateTable(a.tid, {
             fields: table.fields.filter((e) => e.id !== a.fid),
           });
+        } else if (a.component === "fields_delete_all") {
+          setRelationships((prev) => {
+            const relationshipIds = new Set(prev.map((r) => r.id));
+            const restored = a.data.relationships.filter(
+              (r) => !relationshipIds.has(r.id),
+            );
+            return [...prev, ...restored];
+          });
+          updateTable(a.tid, { fields: a.data.fields });
         } else if (a.component === "index_add") {
           updateTable(a.tid, {
             indices: table.indices
@@ -382,6 +391,14 @@ export default function ControlPanel({ title, setTitle, lastSaved }) {
           updateField(a.tid, a.fid, a.redo);
         } else if (a.component === "field_delete") {
           deleteField(a.data.field, a.tid, false);
+        } else if (a.component === "fields_delete_all") {
+          const relationshipIds = new Set(
+            a.data.relationships.map((r) => r.id),
+          );
+          setRelationships((prev) =>
+            prev.filter((r) => !relationshipIds.has(r.id)),
+          );
+          updateTable(a.tid, { fields: [] });
         } else if (a.component === "field_add") {
           updateTable(a.tid, {
             fields: [
